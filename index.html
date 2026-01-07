@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Dispatch System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #4da6ff;
+            text-shadow: 0 0 10px #4da6ff;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .slider-container label {
+            font-size: 1.2em;
+            color: #4da6ff;
+        }
+
+        #crimeCount {
+            width: 300px;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #333;
+            outline: none;
+            border-radius: 5px;
+        }
+
+        #crimeCount::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #0066ff;
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 102, 255, 0.8);
+        }
+
+        #crimeCount::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #0066ff;
+            cursor: pointer;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 0 10px rgba(0, 102, 255, 0.8);
+        }
+
+        #countValue {
+            font-size: 1.5em;
+            color: #ffffff;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        #generateBtn {
+            background-color: #0066ff;
+            color: white;
+            font-size: 2em;
+            font-weight: bold;
+            padding: 25px 60px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 102, 255, 0.5);
+        }
+
+        #generateBtn:hover {
+            background-color: #0052cc;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(0, 102, 255, 0.8);
+        }
+
+        #generateBtn:active {
+            transform: scale(0.98);
+        }
+
+        #crimesContainer {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .crime-item {
+            background: #1a1a1a;
+            border-left: 4px solid #0066ff;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>⚡ HERO DISPATCH ⚡</h1>
+    
+    <div class="controls">
+        <div class="slider-container">
+            <label for="crimeCount">Crimes:</label>
+            <input type="range" id="crimeCount" min="1" max="30" value="10" oninput="updateCount()">
+            <span id="countValue">10</span>
+        </div>
+        <button id="generateBtn" onclick="generateCrimes()">GENERATE</button>
+    </div>
+
+    <div id="crimesContainer"></div>
+
+    <script>
+        const crimes = [
+            "Bank robbery",
+            "Quirk rampage in shopping district",
+            "Cat stuck in tree",
+            "Mutant discrimination incident",
+            "Convenience store holdup",
+            "Building fire",
+            "Villain causing traffic jam",
+            "Kidnapping",
+            "Purse snatcher",
+            "Helping elderly person cross street",
+            "Nomu sighting",
+            "Gang fight",
+            "Hostage situation",
+            "Lost child",
+            "Quirk accident at school",
+            "Bomb threat",
+            "Vigilante activity",
+            "Drug trafficking",
+            "Illegal quirk usage",
+            "Building collapse",
+            "Bridge structural failure",
+            "Villain organization meeting",
+            "Coastal flooding emergency",
+            "Wild animal in city",
+            "Breaking up a protest turned violent",
+            "Arson",
+            "Blackmail case",
+            "Counterfeit hero merchandise ring",
+            "Cyber attack on hero network",
+            "Dirigible crash",
+            "Earthquake rescue",
+            "Escaped convict",
+            "Flash mob robbery",
+            "Gas leak",
+            "Hate crime against heteromorphs",
+            "Illegal fighting ring",
+            "Jewelry store smash and grab",
+            "Quirk suppression drug deal",
+            "Mass panic at concert",
+            "Medical emergency at rally",
+            "Missing person",
+            "Graffiti vandalism",
+            "Parking dispute escalated to violence",
+            "Peeping tom with invisibility quirk",
+            "Pickpocketing spree",
+            "Poisoned water supply",
+            "Power grid sabotage",
+            "Reckless quirk usage",
+            "School shooting threat",
+            "Sewer monster",
+            "Stalker case",
+            "Subway derailment",
+            "Suicide prevention",
+            "Terrorist plot uncovered",
+            "Theft of hero equipment",
+            "Toxic spill",
+            "Train robbery",
+            "Trespassing at hero agency",
+            "Unauthorized quirk enhancement clinic",
+            "Villain escape from prison",
+            "Warehouse full of hostages",
+            "Weapons smuggling",
+            "Quirk-based fraud scheme",
+            "Helping with moving boxes",
+            "Noise complaint",
+            "Stray dog rescue",
+            "Kid's birthday party appearance",
+            "Carjacking",
+            "Home invasion",
+            "Armed assault",
+            "Mugging",
+            "Breaking and entering",
+            "Grand theft auto",
+            "Looting during disaster",
+            "Riot control",
+            "Illegal quirk experimentation",
+            "Human trafficking",
+            "Assassination attempt",
+            "Corporate espionage",
+            "Identity theft ring",
+            "Illegal gambling den",
+            "Loan shark violence",
+            "Protection racket",
+            "Turf war between villain groups",
+            "Quirk enhancement drug lab",
+            "Bootleg support item factory",
+            "Counterfeit money operation",
+            "Stolen goods fence",
+            "Chop shop for stolen cars",
+            "Underground quirk fighting tournament",
+            "Villain recruitment center",
+            "Anti-hero terrorist cell",
+            "Quirk experimentation on children",
+            "Illegal clone operation",
+            "Ransom demand",
+            "Political assassination plot",
+            "Hero impersonator scam",
+            "Fake hero license sale",
+            "Support item theft",
+            "Hero agency break-in",
+            "Confidential file leak",
+            "Paparazzi assault on hero",
+            "Celebrity stalker",
+            "Obsessed fan incident",
+            "Hero costume theft",
+            "Memorabilia forgery",
+            "Autograph fraud",
+            "Dating scam targeting heroes",
+            "Revenge attack on retired hero",
+            "Family member of hero targeted",
+            "Sidekick gone rogue",
+            "Former hero turned villain",
+            "Quirkless discrimination",
+            "Anti-quirk extremist rally",
+            "Pro-villain sympathizer attack",
+            "Destro ideology recruitment",
+            "Meta Liberation Army cell",
+            "League of Villains copycat",
+            "Stain follower vigilante killing",
+            "Serial killer on the loose",
+            "Copycat villain crimes",
+            "Villain fan club causing trouble",
+            "Quirk marriage arrangement gone wrong",
+            "Illegal quirk registry hacking",
+            "Government database breach",
+            "Hero ranking manipulation",
+            "Vote rigging for hero polls",
+            "Hero Commission corruption",
+            "Bribed police officers",
+            "Dirty politician scandal",
+            "Embezzlement at hero agency",
+            "Misuse of hero funds",
+            "Insurance fraud with fake villain attack",
+            "Staged rescue for publicity",
+            "False hero report",
+            "Fake emergency prank",
+            "Swatting incident",
+            "Bomb hoax",
+            "Anthrax scare",
+            "Pandemic outbreak threat",
+            "Biological weapon threat",
+            "Chemical attack",
+            "Dirty bomb",
+            "Nuclear plant sabotage",
+            "Dam threatened",
+            "Levee breach",
+            "Wildfire approaching city",
+            "Volcanic activity",
+            "Tsunami warning",
+            "Tornado touchdown",
+            "Hurricane evacuation",
+            "Blizzard rescue",
+            "Avalanche",
+            "Mudslide",
+            "Sinkhole opening",
+            "Mine collapse",
+            "Cave-in at construction site",
+            "Crane accident",
+            "Scaffolding collapse",
+            "Window washer stranded",
+            "Stuck elevator",
+            "Amusement park ride malfunction",
+            "Ferris wheel breakdown",
+            "Roller coaster stuck",
+            "Bungee cord snap",
+            "Zip line rescue",
+            "Rock climbing accident",
+            "Skydiving emergency",
+            "Hang glider crash",
+            "Hot air balloon emergency",
+            "Plane emergency landing",
+            "Helicopter crash",
+            "Boat capsized",
+            "Yacht taking on water",
+            "Cruise ship evacuation",
+            "Ferry collision",
+            "Submarine surfacing emergency",
+            "Diver rescue",
+            "Swimmer caught in current",
+            "Beach shark warning",
+            "Jellyfish swarm",
+            "Oil rig fire",
+            "Tanker spill",
+            "Chemical plant explosion",
+            "Factory fire",
+            "Warehouse explosion",
+            "Refinery incident",
+            "Server farm overheating",
+            "Blackout",
+            "Internet outage sabotage",
+            "Cell tower destruction",
+            "Radio station siege",
+            "TV station hostage situation",
+            "Newspaper office attack",
+            "Press conference disruption",
+            "Award ceremony villain attack",
+            "Sports game villain interruption",
+            "Marathon bomber",
+            "Stadium stampede",
+            "Theater shooting",
+            "Movie premiere attack",
+            "Museum theft",
+            "Art gallery burglary",
+            "Historical artifact smuggling",
+            "Ancient relic black market",
+            "Zoo animal escape",
+            "Aquarium shark loose",
+            "Circus accident",
+            "Petting zoo incident",
+            "Dog attack",
+            "Bee swarm",
+            "Rat infestation",
+            "Invasive species problem",
+            "Genetically modified organism escape",
+            "Lab experiment gone wrong",
+            "Radiation leak",
+            "Biohazard containment breach",
+            "Quarantine zone breach",
+            "Illegal waste dumping",
+            "Polluted river",
+            "Contaminated food supply",
+            "Restaurant health violation emergency",
+            "Food poisoning outbreak",
+            "Allergic reaction emergency",
+            "Drug overdose in public",
+            "Drunk and disorderly",
+            "Bar fight",
+            "Nightclub brawl",
+            "Rave drug bust",
+            "Illegal street racing",
+            "Drag racing accident",
+            "Hit and run",
+            "Road rage incident",
+            "Drunk driver",
+            "High speed chase",
+            "Stolen police vehicle",
+            "Armored car robbery",
+            "ATM explosion",
+            "Safe cracking",
+            "Vault breach",
+            "Diamond heist",
+            "Gold reserve theft",
+            "Casino robbery",
+            "Slot machine rigging",
+            "Card counting quirk user",
+            "Lottery fraud",
+            "Ponzi scheme",
+            "Pyramid scheme leader",
+            "Cult leader",
+            "Doomsday cult standoff",
+            "Religious extremist",
+            "Militant group raid",
+            "Domestic terrorism",
+            "International villain organization",
+            "Foreign villain infiltration",
+            "Spy network uncovered",
+            "Double agent revealed",
+            "Mole in hero agency",
+            "Traitor at hero school",
+            "Student villain sympathizer",
+            "Teacher with villain ties",
+            "School board corruption",
+            "Exam cheating scandal",
+            "Diploma mill",
+            "Fake hero school",
+            "Unlicensed hero training",
+            "Dangerous quirk training accident",
+            "Student quirk loss incident",
+            "Quirk awakening emergency",
+            "Multiple quirk phenomenon",
+            "Quirk evolution crisis",
+            "Quirk singularity event",
+            "Quirk fusion accident",
+            "Quirk theft device",
+            "Quirk copying villain",
+            "Quirk erasing criminal",
+            "Quirk amplification gone wrong",
+            "Quirk nullification field",
+            "Anti-quirk weapon test",
+            "Quirk detector malfunction",
+            "Registry office raid",
+            "Birth certificate fraud",
+            "Quirk counseling office attack",
+            "Support company sabotage",
+            "Costume designer blackmail",
+            "Sidekick agency scandal",
+            "Hero team disbanding crisis",
+            "Partnership dispute turned violent",
+            "Mentor-student conflict",
+            "Internship incident",
+            "Work study villain encounter",
+            "Provisional license exam attack",
+            "Hero billboard chart tampering",
+            "Award ceremony rigged",
+            "Endorsement deal scandal",
+            "Hero merchandise counterfeit ring",
+            "Bootleg hero video distribution",
+            "Unauthorized biography",
+            "Paparazzi drone swarm",
+            "Social media threat to hero",
+            "Deepfake hero scandal",
+            "AI-generated hero fraud",
+            "Robot uprising",
+            "AI quirk development",
+            "Cyborg villain",
+            "Prosthetic weaponization",
+            "Medical device hacking",
+            "Hospital power failure",
+            "Ambulance hijacking",
+            "Blood bank robbery",
+            "Organ trafficking",
+            "Illegal surgery",
+            "Unlicensed medical practice",
+            "Pharmaceutical theft",
+            "Prescription fraud ring",
+            "Nursing home abuse",
+            "Elder abuse",
+            "Child abuse case",
+            "Neglect investigation",
+            "Foster system corruption",
+            "Adoption scam",
+            "Daycare incident",
+            "Playground accident",
+            "School bus crash",
+            "Field trip emergency",
+            "Summer camp villain attack"
+        ];
+
+        function updateCount() {
+            const slider = document.getElementById('crimeCount');
+            const display = document.getElementById('countValue');
+            display.textContent = slider.value;
+        }
+
+        function generateCrimes() {
+            const container = document.getElementById('crimesContainer');
+            container.innerHTML = '';
+            
+            const numCrimes = parseInt(document.getElementById('crimeCount').value);
+            const selectedCrimes = [];
+            
+            while(selectedCrimes.length < numCrimes) {
+                const crime = crimes[Math.floor(Math.random() * crimes.length)];
+                if(!selectedCrimes.includes(crime)) {
+                    selectedCrimes.push(crime);
+                }
+            }
+            
+            selectedCrimes.forEach((crime, index) => {
+                setTimeout(() => {
+                    const crimeDiv = document.createElement('div');
+                    crimeDiv.className = 'crime-item';
+                    crimeDiv.textContent = crime;
+                    container.appendChild(crimeDiv);
+                }, index * 100);
+            });
+        }
+    </script>
+</body>
+</html>
